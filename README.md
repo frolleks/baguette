@@ -20,5 +20,5 @@ cargo build
 
 ## Goals
 
-- Just get console.log working and continue if I'm in the mood
 - CommonJS modules
+- `node_modules` and npm package support
