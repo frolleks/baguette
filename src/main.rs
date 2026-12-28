@@ -29,12 +29,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let context = v8::Context::new(scope, Default::default());
     let scope = &mut v8::ContextScope::new(scope, context);
 
-    let contents = fs::read_to_string(args.file).expect("Should've been able to read the file");
+    let contents = fs::read_to_string(args.file).expect("Cannot read file");
 
+    // globals
     engine::run_js(scope, LIB_JS)?;
 
-    let js = engine::to_js(&contents)?;
-    let script = engine::run_js(scope, &js)?;
+    let script = engine::run_js(scope, &contents)?;
 
     let result = script.to_string(scope).unwrap();
     println!("{}", result.to_rust_string_lossy(scope));

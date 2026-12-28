@@ -1,19 +1,3 @@
-use oxc::{allocator::Allocator, parser::Parser, span::SourceType};
-use oxc_codegen::Codegen;
-
-pub fn to_js(source: &str) -> Result<String, String> {
-    let allocator = Allocator::default();
-    let source_type = SourceType::default().with_script(true);
-    let parsed = Parser::new(&allocator, source, source_type).parse();
-
-    if parsed.fatal_error || !parsed.diagnostics.is_empty() {
-        let messages: Vec<String> = parsed.diagnostics.iter().map(|d| d.to_string()).collect();
-        return Err(messages.join("\n"));
-    }
-
-    Ok(Codegen::new().build(&parsed.program).code)
-}
-
 pub fn run_js<'s>(
     scope: &mut v8::PinScope<'s, '_>,
     js: &str,
