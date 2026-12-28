@@ -27,11 +27,13 @@ fn main() {
     let context = v8::Context::new(scope, Default::default());
     let scope = &mut v8::ContextScope::new(scope, context);
 
+    let globals = fs::read_to_string("./src/globals/console.js").expect("It always works");
     let contents = fs::read_to_string(args.file).expect("Should've been able to read the file");
+    let concatenated = globals + &contents;
 
     let allocator = Allocator::default();
     let parsed =
-        oxc::parser::Parser::new(&allocator, contents.as_str(), SourceType::default()).parse();
+        oxc::parser::Parser::new(&allocator, concatenated.as_str(), SourceType::default()).parse();
     let ast = parsed.program;
     let js = Codegen::new().build(&ast).code;
 
