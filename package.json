@@ -1,8 +1,0 @@
-{
-  "name": "baguette",
-  "description": "it runs JavaScript",
-  "private": true,
-  "devDependencies": {
-    "esbuild": "^0.28.2"
-  }
-}

@@ -11,7 +11,6 @@ baguette index.js
 ## build
 
 reqs:
-- Node.js 24.x or newer
 - rust compiler as long as it supports the 2024 edition i think it's ok
 
 ```
