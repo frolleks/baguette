@@ -5,4 +5,6 @@ edition = "2024"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
+oxc = "0.164.0"
+oxc_codegen = "0.164.0"
 v8 = "158.1.0"

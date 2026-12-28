@@ -1,4 +1,7 @@
 use clap::Parser;
+use oxc::{allocator::Allocator, span::SourceType};
+use oxc_codegen::Codegen;
+use std::fs;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -7,7 +10,7 @@ use clap::Parser;
     long_about = "A JavaScript runtime that only implements console"
 )]
 struct Args {
-    name: String,
+    file: String,
 }
 
 fn main() {
@@ -24,13 +27,18 @@ fn main() {
     let context = v8::Context::new(scope, Default::default());
     let scope = &mut v8::ContextScope::new(scope, context);
 
-    let code = v8::String::new(scope, "'Hello' + ' World!'").unwrap();
-    println!("javascript code: {}", code.to_rust_string_lossy(scope));
+    let contents = fs::read_to_string(args.file).expect("Should've been able to read the file");
+
+    let allocator = Allocator::default();
+    let parsed =
+        oxc::parser::Parser::new(&allocator, contents.as_str(), SourceType::default()).parse();
+    let ast = parsed.program;
+    let js = Codegen::new().build(&ast).code;
+
+    let code = v8::String::new(scope, &js).unwrap();
 
     let script = v8::Script::compile(scope, code, None).unwrap();
     let result = script.run(scope).unwrap();
     let result = result.to_string(scope).unwrap();
-    println!("result: {}", result.to_rust_string_lossy(scope));
-
-    println!("filename passed: {}", args.name);
+    println!("{}", result.to_rust_string_lossy(scope));
 }
