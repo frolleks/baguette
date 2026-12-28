@@ -1,4 +1,17 @@
+use clap::Parser;
+
+#[derive(Parser, Debug)]
+#[command(
+    version,
+    about = "it runs JavaScript",
+    long_about = "A JavaScript runtime that only implements console"
+)]
+struct Args {
+    name: String,
+}
+
 fn main() {
+    let args = Args::parse();
     let platform = v8::new_default_platform(0, false).make_shared();
 
     v8::V8::initialize_platform(platform);
@@ -18,4 +31,6 @@ fn main() {
     let result = script.run(scope).unwrap();
     let result = result.to_string(scope).unwrap();
     println!("result: {}", result.to_rust_string_lossy(scope));
+
+    println!("filename passed: {}", args.name);
 }
