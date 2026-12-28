@@ -1,6 +1,6 @@
+mod engine;
+
 use clap::Parser;
-use oxc::{allocator::Allocator, span::SourceType};
-use oxc_codegen::Codegen;
 use std::fs;
 
 #[derive(Parser, Debug)]
@@ -13,7 +13,7 @@ struct Args {
     file: String,
 }
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     let platform = v8::new_default_platform(0, false).make_shared();
 
@@ -31,24 +31,13 @@ fn main() {
 
     let contents = fs::read_to_string(args.file).expect("Should've been able to read the file");
 
-    let allocator = Allocator::default();
-    let globals = oxc::parser::Parser::new(&allocator, GLOBALS_JS, SourceType::default()).parse();
-    let parsed =
-        oxc::parser::Parser::new(&allocator, contents.as_str(), SourceType::default()).parse();
+    engine::run_js(scope, GLOBALS_JS)?;
 
-    let globals_ast = globals.program;
-    let globals_js = Codegen::new().build(&globals_ast).code;
+    let js = engine::to_js(&contents)?;
+    let script = engine::run_js(scope, &js)?;
 
-    let ast = parsed.program;
-    let js = Codegen::new().build(&ast).code;
-
-    let globals_code = v8::String::new(scope, &globals_js).unwrap();
-    let globals_script = v8::Script::compile(scope, globals_code, None).unwrap();
-    globals_script.run(scope).unwrap();
-
-    let code = v8::String::new(scope, &js).unwrap();
-    let script = v8::Script::compile(scope, code, None).unwrap();
-    let result = script.run(scope).unwrap();
-    let result = result.to_string(scope).unwrap();
+    let result = script.to_string(scope).unwrap();
     println!("{}", result.to_rust_string_lossy(scope));
+
+    Ok(())
 }
