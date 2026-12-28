@@ -15,7 +15,6 @@ reqs:
 
 ```
 git clone https://github.com/frolleks/baguette && cd baguette
-npm i
 cargo build
 ```
 
