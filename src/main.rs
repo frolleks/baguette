@@ -1,11 +1,9 @@
-mod engine;
+mod bootstrap;
 mod ffi;
 mod native;
 
 use clap::Parser;
 use std::fs;
-
-use crate::native::install_builtins;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -32,7 +30,7 @@ fn main() {
 
     let contents = fs::read_to_string(args.file).expect("Cannot read file");
 
-    install_builtins(scope);
+    bootstrap::install_builtins(scope);
 
     // user code
     v8::tc_scope!(let tc, scope);
