@@ -9,7 +9,7 @@ use std::fs;
 #[command(
     version,
     about = "it runs JavaScript",
-    long_about = "A JavaScript runtime that only implements console"
+    long_about = "A JavaScript runtime that runs JavaScript... duh..."
 )]
 struct Args {
     file: String,
