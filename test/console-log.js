@@ -1,3 +1,6 @@
+const fs = require("fs");
+const path = require("path");
+
 console.log('first');
 console.log('second', 2);
 console.log('path', 'path2', 'path3')
