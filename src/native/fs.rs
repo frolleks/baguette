@@ -1,5 +1,7 @@
 use std::{fs, os::unix::fs::MetadataExt};
 
+use crate::utils;
+
 pub fn read_file(
     scope: &mut v8::PinScope,
     args: v8::FunctionCallbackArguments,
@@ -31,11 +33,26 @@ pub fn stat(
 
     match fs::metadata(&path) {
         Ok(metadata) => {
+            let fields = [
+                ("dev", metadata.dev() as f64),
+                ("ino", metadata.ino() as f64),
+                ("mode", metadata.mode() as f64),
+                ("nlink", metadata.nlink() as f64),
+                ("uid", metadata.uid() as f64),
+                ("gid", metadata.gid() as f64),
+                ("size", metadata.size() as f64),
+                (
+                    "mtimeMs",
+                    metadata.mtime() as f64 * 1000.0 + metadata.mtime_nsec() as f64 / 1e6,
+                ),
+            ];
+
             let metadata_object = v8::Object::new(scope);
 
-            let key = v8::String::new(scope, "dev").unwrap();
-            let value = v8::Number::new(scope, metadata.dev() as f64);
-            metadata_object.set(scope, key.into(), value.into());
+            for (key, value) in fields {
+                let value = v8::Number::new(scope, value);
+                utils::insert_to_object(scope, metadata_object, key, value.into());
+            }
 
             rv.set(metadata_object.into());
         }
