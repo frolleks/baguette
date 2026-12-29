@@ -36,5 +36,7 @@ fn main() {
     bootstrap::install_builtins(scope);
 
     // user code
-    engine::run_js(scope, code);
+    if !engine::run_js(scope, &code) {
+        std::process::exit(1);
+    }
 }
