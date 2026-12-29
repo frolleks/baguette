@@ -1,5 +1,5 @@
-use crate::ffi;
 use crate::native::{console, fs, path, process, vm};
+use crate::{ffi, typescript};
 
 static LIB_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/lib.js"));
 
@@ -23,7 +23,7 @@ pub fn install_builtins(scope: &mut v8::PinScope) {
 
     use v8::MapFnTo;
 
-    let api: [(&str, v8::FunctionCallback); 7] = [
+    let api: [(&str, v8::FunctionCallback); 8] = [
         // console
         ("print", console::print.map_fn_to()),
         // fs
@@ -35,6 +35,7 @@ pub fn install_builtins(scope: &mut v8::PinScope) {
         // module loader
         ("compileFunction", vm::compile_function.map_fn_to()),
         ("builtinSource", builtin_source.map_fn_to()),
+        ("stripTypes", typescript::strip_types.map_fn_to()),
     ];
 
     for (name, callback) in api {

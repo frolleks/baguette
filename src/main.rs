@@ -1,6 +1,7 @@
 mod bootstrap;
 mod ffi;
 mod native;
+mod typescript;
 mod utils;
 
 use clap::Parser;
