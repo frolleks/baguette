@@ -4,7 +4,6 @@ mod native;
 mod utils;
 
 use clap::Parser;
-use std::fs;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -29,13 +28,14 @@ fn main() {
     let context = v8::Context::new(handle_scope, Default::default());
     let scope = &mut v8::ContextScope::new(handle_scope, context);
 
-    let contents = fs::read_to_string(args.file).expect("Cannot read file");
+    let file = args.file;
+    let code = format!("__runMain({file:?})");
 
     bootstrap::install_builtins(scope);
 
     // user code
     v8::tc_scope!(let tc, scope);
-    let source = v8::String::new(tc, contents.as_str()).unwrap();
+    let source = v8::String::new(tc, code.as_str()).unwrap();
     let ok = match v8::Script::compile(tc, source, None) {
         Some(script) => script.run(tc).is_some(),
         None => false,
