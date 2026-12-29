@@ -1,4 +1,4 @@
-use std::fs;
+use std::{fs, os::unix::fs::MetadataExt};
 
 pub fn read_file(
     scope: &mut v8::PinScope,
@@ -12,6 +12,32 @@ pub fn read_file(
             let text = String::from_utf8_lossy(&bytes);
             let text = v8::String::new(scope, &text).unwrap();
             rv.set(text.into());
+        }
+        Err(err) => {
+            let message = format!("{err}, open '{path}'");
+            let message = v8::String::new(scope, &message).unwrap();
+            let error = v8::Exception::error(scope, message);
+            scope.throw_exception(error);
+        }
+    }
+}
+
+pub fn stat(
+    scope: &mut v8::PinScope,
+    args: v8::FunctionCallbackArguments,
+    mut rv: v8::ReturnValue,
+) {
+    let path = args.get(0).to_rust_string_lossy(scope);
+
+    match fs::metadata(&path) {
+        Ok(metadata) => {
+            let metadata_object = v8::Object::new(scope);
+
+            let key = v8::String::new(scope, "dev").unwrap();
+            let value = v8::Number::new(scope, metadata.dev() as f64);
+            metadata_object.set(scope, key.into(), value.into());
+
+            rv.set(metadata_object.into());
         }
         Err(err) => {
             let message = format!("{err}, open '{path}'");
