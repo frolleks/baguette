@@ -21,24 +21,25 @@ fn builtin_source(
 pub fn install_builtins(scope: &mut v8::PinScope) {
     let native = v8::Object::new(scope);
 
-    // Console global
-    ffi::register(scope, native, "print", console::print);
+    use v8::MapFnTo;
 
-    // Minimal implementation of Node.js' "fs"
-    ffi::register(scope, native, "readFile", fs::read_file);
-    ffi::register(scope, native, "stat", fs::stat);
+    let api: [(&str, v8::FunctionCallback); 7] = [
+        // console
+        ("print", console::print.map_fn_to()),
+        // fs
+        ("readFile", fs::read_file.map_fn_to()),
+        ("stat", fs::stat.map_fn_to()),
+        ("realPath", path::real_path.map_fn_to()),
+        // process
+        ("cwd", process::cwd.map_fn_to()),
+        // module loader
+        ("compileFunction", vm::compile_function.map_fn_to()),
+        ("builtinSource", builtin_source.map_fn_to()),
+    ];
 
-    // Minimal implementation of Node.js' "path"
-    ffi::register(scope, native, "realPath", path::real_path);
-
-    // Minimal implementation of Node.js' "process"
-    ffi::register(scope, native, "cwd", process::cwd);
-
-    // JS to V8's JIT compiler
-    ffi::register(scope, native, "compileFunction", vm::compile_function);
-
-    // Install builtin Node.js' APIs
-    ffi::register(scope, native, "builtinSource", builtin_source);
+    for (name, callback) in api {
+        ffi::register(scope, native, name, callback);
+    }
 
     let source = v8::String::new(scope, LIB_JS).unwrap();
     let script = v8::Script::compile(scope, source, None).unwrap();
