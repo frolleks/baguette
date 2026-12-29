@@ -1,5 +1,5 @@
 use crate::ffi;
-use crate::native::{console, fs};
+use crate::native::{console, fs, process};
 
 static LIB_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/lib.js"));
 
@@ -12,6 +12,9 @@ pub fn install_builtins(scope: &mut v8::PinScope) {
     // Minimal implementation of Node.js' "fs"
     ffi::register(scope, native, "readFile", fs::read_file);
     ffi::register(scope, native, "stat", fs::stat);
+
+    // Minimal implementation of Node.js' "process"
+    ffi::register(scope, native, "cwd", process::cwd);
 
     let source = v8::String::new(scope, LIB_JS).unwrap();
     let script = v8::Script::compile(scope, source, None).unwrap();
