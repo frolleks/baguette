@@ -34,5 +34,5 @@ cargo build
 
 ## Goals
 
-- TypeScript support by stripping types before running
 - Node.js API compatibility until I get `express` working I guess?
+- ES modules
