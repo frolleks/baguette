@@ -1,4 +1,4 @@
-const native = require('native');
+const native = require('internal/native');
 const { assertPath, normalize } = require('internal/utils');
 
 function join(...parts: string[]) {

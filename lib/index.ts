@@ -35,7 +35,7 @@
     builtinCache[name] = module;
 
     const require = (id: string) => {
-      const found = id === 'native' ? native : loadBuiltin(id);
+      const found = id === 'internal/native' ? native : loadBuiltin(id);
       if (!found) throw new Error(`Unknown built-in '${id}' in '${name}'`);
       return found;
     };

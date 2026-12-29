@@ -54,7 +54,7 @@ interface Native {
 // Variables that the loader passes to every built-in module.
 
 // FIXME: this shouldn't be exposed to the user
-declare function require(id: 'native'): Native;
+declare function require(id: 'internal/native'): Native;
 declare function require(id: string): any;
 declare const module: Module;
 declare const exports: any;

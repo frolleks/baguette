@@ -1,4 +1,4 @@
-const native = require('native');
+const native = require('internal/native');
 const { assertPath } = require('internal/utils');
 
 const readFileSync = (path: string) => {
