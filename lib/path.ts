@@ -1,12 +1,12 @@
 const native = require('native');
 const { assertPath, normalize } = require('internal/utils');
 
-function join(...parts) {
+function join(...parts: string[]) {
   parts.forEach(assertPath);
   return normalize(parts.filter((part) => part !== '').join('/'));
 }
 
-function resolve(...parts) {
+function resolve(...parts: string[]) {
   parts.forEach(assertPath);
   let result = '';
   for (const part of parts.reverse()) {

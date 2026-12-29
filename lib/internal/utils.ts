@@ -1,8 +1,8 @@
-function assertPath(path) {
+function assertPath(path: string) {
   if (typeof path !== 'string') throw new TypeError('path must be a string');
 }
 
-function normalize(path) {
+function normalize(path: string) {
   if (path === '') return '.';
   const absolute = path.startsWith('/');
   const trailing = path.endsWith('/');

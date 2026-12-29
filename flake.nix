@@ -20,6 +20,7 @@
             rust-analyzer
             curl
             cacert
+            nodejs_26
           ];
 
           # Lets rust-analyzer find the standard library source.

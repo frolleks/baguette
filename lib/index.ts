@@ -1,9 +1,9 @@
-(function (native) {
+(function (native: Native) {
   'use strict';
 
   // --- globals ---
 
-  function format(value) {
+  function format(value: object) {
     if (typeof value !== 'object' || value === null) return String(value);
     if (value instanceof Error) return value.stack || String(value);
     try {
@@ -13,8 +13,9 @@
     }
   }
 
+  // @ts-ignore Removed when the console global is fully implemented
   globalThis.console = {
-    log(...args) {
+    log(...args: any[]) {
       native.print(args.map(format).join(' '));
     },
   };
@@ -24,7 +25,7 @@
 
   const builtinCache = Object.create(null);
 
-  function loadBuiltin(name) {
+  function loadBuiltin(name: string) {
     if (builtinCache[name]) return builtinCache[name].exports;
 
     const source = native.builtinSource(name);
@@ -33,7 +34,7 @@
     const module = { exports: {} };
     builtinCache[name] = module;
 
-    const require = (id) => {
+    const require = (id: string) => {
       const found = id === 'native' ? native : loadBuiltin(id);
       if (!found) throw new Error(`Unknown built-in '${id}' in '${name}'`);
       return found;
@@ -46,9 +47,9 @@
 
   // --- finding files ---
 
-  const dirname = (p) => p.slice(0, p.lastIndexOf('/')) || '/';
+  const dirname = (p: string) => p.slice(0, p.lastIndexOf('/')) || '/';
 
-  function fileType(path) {
+  function fileType(path: string) {
     try {
       const type = native.stat(path).mode & 0o170000;
       return type === 0o100000 ? 'file' : type === 0o040000 ? 'dir' : null;
@@ -57,14 +58,14 @@
     }
   }
 
-  function tryFile(path) {
+  function tryFile(path: string) {
     for (const ext of ['', '.js', '.json']) {
       if (fileType(path + ext) === 'file') return path + ext;
     }
     return null;
   }
 
-  function tryPath(path) {
+  function tryPath(path: string) {
     const file = tryFile(path);
     if (file) return file;
     if (fileType(path) !== 'dir') return null;
@@ -79,7 +80,7 @@
     return tryFile(path + '/index');
   }
 
-  function resolve(name, fromDir) {
+  function resolve(name: string, fromDir: string) {
     let found = null;
     if (name.startsWith('/')) {
       found = tryPath(name);
@@ -99,14 +100,14 @@
 
   const cache = Object.create(null);
 
-  function load(filename) {
+  function load(filename: string) {
     if (cache[filename]) return cache[filename].exports;
 
     const module = { exports: {} };
     cache[filename] = module;
 
     const __dirname = dirname(filename);
-    const require = (name) => {
+    const require = (name: string) => {
       const isInternal = /^(node:)?internal\//.test(name);
       const builtin = isInternal ? null : loadBuiltin(name);
       return builtin ?? load(resolve(name, __dirname));
@@ -128,5 +129,5 @@
     return module.exports;
   }
 
-  globalThis.__runMain = (path) => load(native.realPath(path));
+  globalThis.__runMain = (path: string) => load(native.realPath(path));
 })

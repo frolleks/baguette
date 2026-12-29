@@ -1,0 +1,9 @@
+{
+  "name": "baguette",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

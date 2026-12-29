@@ -1,7 +1,7 @@
 use crate::native::{console, fs, path, process, vm};
 use crate::{ffi, typescript};
 
-static LIB_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/lib.js"));
+static LIB_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/index.js"));
 
 fn builtin_source(
     scope: &mut v8::PinScope,
@@ -9,9 +9,9 @@ fn builtin_source(
     mut rv: v8::ReturnValue,
 ) {
     let source = match args.get(0).to_rust_string_lossy(scope).as_str() {
-        "fs" => include_str!("../lib/fs.js"),
-        "path" => include_str!("../lib/path.js"),
-        "internal/utils" => include_str!("../lib/internal/utils.js"),
+        "fs" => include_str!(concat!(env!("OUT_DIR"), "/fs.js")),
+        "path" => include_str!(concat!(env!("OUT_DIR"), "/path.js")),
+        "internal/utils" => include_str!(concat!(env!("OUT_DIR"), "/internal/utils.js")),
         _ => return, // JavaScript gets undefined
     };
     let source = v8::String::new(scope, source).unwrap();
