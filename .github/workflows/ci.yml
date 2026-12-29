@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: debian:forky
+    outputs:
+      source: ${{ steps.changes.outputs.source }}
     steps:
       - name: Install build dependencies
         run: |
@@ -18,6 +20,17 @@ jobs:
             build-essential ca-certificates clang curl git lld pkg-config \
 
       - uses: actions/checkout@v7
+
+      - name: Detect source changes
+        uses: dorny/paths-filter@v4
+        id: changes
+        with:
+          # Compare against the previous push to the same branch.
+          base: ${{ github.ref }}
+          filters: |
+            source:
+              - '**/*.rs'
+              - 'lib/**/*.{ts,js}'
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -41,3 +54,41 @@ jobs:
 
       - name: Lint
         run: cargo clippy --all-targets --locked -- -D warnings
+
+  build-linux-x86_64:
+    name: Build (x86-64 Linux)
+    needs: check
+    if: needs.check.outputs.source == 'true'
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:forky
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates clang curl git lld pkg-config
+
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
+
+  build-macos-aarch64:
+    name: Build (AArch64 macOS)
+    needs: check
+    if: needs.check.outputs.source == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
