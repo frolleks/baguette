@@ -1,6 +1,7 @@
 mod bootstrap;
 mod ffi;
 mod native;
+mod utils;
 
 use clap::Parser;
 use std::fs;
